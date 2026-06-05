@@ -8,6 +8,8 @@ Le fichier est sauvegardé automatiquement avec un nom structuré :
 nom-du-site_AAAAMMJJ_HHMMSS.png
 ```
 
+![Popup screenshot](screenshot.png)
+
 ---
 
 ## 🚀 Installation (mode développeur)
