@@ -1,6 +1,8 @@
 # 📸 FullPage Screenshot — Extension Brave / Chrome
 
-Capture la **page entière** (même la partie non visible) et sauvegarde automatiquement le fichier avec un nom structuré :
+Conçue spécifiquement pour les **pages longues** : pages Kickstarter, articles, portfolios, fils de réseaux sociaux, documentations… L'extension fait défiler automatiquement la page entière et assemble toutes les captures en un seul fichier image, sans limite de hauteur.
+
+Le fichier est sauvegardé automatiquement avec un nom structuré :
 
 ```
 nom-du-site_AAAAMMJJ_HHMMSS.png
@@ -35,28 +37,35 @@ Cliquez sur l'icône puzzle 🧩 dans la barre d'outils → épinglez **FullPage
 3. Choisissez le **format** (PNG / JPEG / WEBP)
 4. Ajustez la **qualité** (pour JPEG/WEBP)
 5. Cliquez sur **CAPTURER LA PAGE**
-6. Le fichier est automatiquement téléchargé dans votre dossier de téléchargements
+6. L'extension fait défiler et capture automatiquement — ne touchez pas à la page pendant la capture
+7. Le fichier est téléchargé dans votre dossier de téléchargements
+
+> **Conseil :** pour les pages très longues (Kickstarter, articles, documentations), préférez **JPEG à 90%** ou **WEBP à 85%** — le fichier PNG peut peser plusieurs dizaines de Mo.
 
 ---
 
-## 📋 Fonctionnement technique
+## ⚙️ Fonctionnement technique
 
-L'extension fonctionne par **défilement automatique** :
-1. Elle fait défiler la page par sections (tuiles)
-2. À chaque position, elle capture la zone visible via `chrome.tabs.captureVisibleTab`
-3. Toutes les tuiles sont assemblées sur un `<canvas>` HTML5
-4. Le canvas est exporté au format choisi et téléchargé
+La capture se déroule en quatre phases visibles dans la barre de progression :
 
-Cette méthode est compatible avec les sites qui utilisent le **chargement paresseux** (lazy loading) des images, car chaque zone est réellement affichée avant d'être capturée.
+**1. Mesure de la page**
+L'extension fait d'abord défiler la page entière du haut vers le bas pour déclencher le chargement des images en lazy-load et obtenir la hauteur réelle finale (qui peut augmenter au fil du défilement sur des sites comme Kickstarter).
 
----
+**2. Capture tuile par tuile**
+La page est découpée en tuiles correspondant à la taille du viewport. Pour chaque tuile :
+- scroll vers la position cible (sans bloquer le scroll via `overflow:hidden`)
+- attente du rendu et du lazy-load
+- masquage temporaire des éléments `fixed`/`sticky` (barres de navigation, bannières cookies…)
+- capture via `captureVisibleTab`
+- réaffichage immédiat des éléments masqués
 
-## ⚠️ Limitations connues
+La position réelle après scroll est vérifiée pour un assemblage pixel-perfect, même quand le navigateur borne le scroll en bas de page.
 
-- Les éléments **`position: fixed`** (barres de navigation, cookies banners…) apparaissent sur toutes les tuiles → ils seront répétés. Une future version pourra les masquer temporairement.
-- Les **animations CSS/JS** seront figées à l'état de chaque tuile au moment de la capture.
-- Sur les pages très longues (> 15 000 px), le canvas peut atteindre la limite mémoire du navigateur.
-- Les pages nécessitant une **authentification** peuvent avoir des restrictions sur `captureVisibleTab`.
+**3. Assemblage**
+Les tuiles sont assemblées dans un `OffscreenCanvas` dans le Service Worker. Contrairement au thread principal du navigateur (limité à 16 384 px de hauteur), l'`OffscreenCanvas` dans un SW n'a pas cette contrainte — il peut assembler des pages de 50 000 px et plus sans troncature.
+
+**4. Encodage et téléchargement**
+Le canvas est converti au format choisi via `convertToBlob()` et téléchargé directement.
 
 ---
 
@@ -64,11 +73,11 @@ Cette méthode est compatible avec les sites qui utilisent le **chargement pares
 
 ```
 screenshot-extension/
-├── manifest.json      — Configuration de l'extension (MV3)
+├── manifest.json      — Configuration MV3
 ├── popup.html         — Interface utilisateur
-├── popup.js           — Logique de l'interface
-├── capture.js         — Script de capture (injecté dans la page)
-├── background.js      — Service Worker (captureVisibleTab)
+├── popup.js           — Logique de l'interface et progression
+├── capture.js         — Guard d'initialisation (content script)
+├── background.js      — Service Worker : orchestration complète de la capture
 └── icons/
     ├── icon16.png
     ├── icon32.png
@@ -83,9 +92,17 @@ screenshot-extension/
 | Permission | Raison |
 |---|---|
 | `activeTab` | Accéder à l'onglet actif |
-| `scripting` | Injecter le script de capture |
+| `scripting` | Injecter des scripts et lire les dimensions de la page |
 | `downloads` | Sauvegarder le fichier |
-| `tabs` | Capturer la zone visible |
+| `tabs` | Capturer la zone visible via `captureVisibleTab` |
+
+---
+
+## ⚠️ Limitations connues
+
+- Les **animations** (GIF, CSS, vidéos) sont figées au moment de chaque capture.
+- Sur les pages avec un **scroll infini** (fil Twitter/X, Instagram…), l'extension capture jusqu'au contenu déjà chargé au moment du lancement.
+- Les pages derrière une **authentification stricte** peuvent parfois bloquer `captureVisibleTab`.
 
 ---
 
