@@ -77,6 +77,7 @@ Le canvas est converti au format choisi via `convertToBlob()` et téléchargé d
 screenshot-extension/
 ├── manifest.json      — Configuration MV3
 ├── popup.html         — Interface utilisateur
+├── popup.css          — Styles de l'interface
 ├── popup.js           — Logique de l'interface et progression
 ├── capture.js         — Guard d'initialisation (content script)
 ├── background.js      — Service Worker : orchestration complète de la capture

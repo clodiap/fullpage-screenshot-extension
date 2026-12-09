@@ -51,11 +51,11 @@ function setCaptureState(state) {
   const btn = document.getElementById('captureBtn');
   btn.className = 'capture-btn' + (state !== 'idle' ? ` ${state}` : '');
   if (state === 'loading') {
-    btn.innerHTML = '<div class="spinner"></div><span>CAPTURE EN COURS…</span>';
+    btn.innerHTML = '<div class="spinner"></div><span>Capture en cours…</span>';
   } else if (state === 'success') {
-    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>ENREGISTRÉ !</span>`;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Enregistré !</span>`;
   } else {
-    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/><polyline points="16 16 12 12 8 16"/></svg><span>CAPTURER LA PAGE</span>`;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h4l1.6-2h3.8l1.6 2h3A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5v-9A1.5 1.5 0 0 1 4.5 7Z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Capturer la page</span>`;
   }
 }
 
